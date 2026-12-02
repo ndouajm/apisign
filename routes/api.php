@@ -27,3 +27,17 @@ Route::get('/check-signature-status/{key_uuid}/{operation_type}', function ($key
     $record = TblSignature::where(['key_uuid'=> $key_uuid, 'operation_type' => $operation_type])->first();
     return response()->json(['status' => $record?->status ?? 'pending']);
 });
+
+Route::get('storage/{file}', function ($file) {
+    $path = base_path(env('UPLOADS_PIECES_PATH') . $file);
+
+    if (!file_exists($path)) {
+        abort(404);
+    }
+
+    $fileContents = file_get_contents($path);
+    $mimeType = mime_content_type($path);
+
+    return Response::make($fileContents, 200, ['Content-Type' => $mimeType]);
+    
+})->where('file', '.*');
